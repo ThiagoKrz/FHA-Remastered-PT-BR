@@ -10,6 +10,8 @@ rodando.
 Em caso de conflito com qualquer outro prompt do projeto, **este arquivo vence**,
 exceto contra o `GLOSSARIO_TYPEMOON_OPERACIONAL.json`, que vence sempre.
 
+Padrão central: `D:\Fate Café` (vault). Em caso de conflito, o vault vence este prompt.
+
 ---
 
 ## §0 CONTRATO — RELEIA ESTE BLOCO NO INÍCIO DE CADA LOTE
@@ -17,18 +19,23 @@ exceto contra o `GLOSSARIO_TYPEMOON_OPERACIONAL.json`, que vence sempre.
 Comando obrigatório de reancoragem, antes do primeiro arquivo de todo lote:
 
 ```bash
-sed -n '1,70p' "Pasta principal/standards/type-moon/PROMPT_AGENTE_FHA_UNIFICADO.md"
+sed -n '1,78p' "Pasta principal/standards/type-moon/PROMPT_AGENTE_FHA_UNIFICADO.md"
 ```
 
 **AS 16 LEIS**
 
-1. **Tradução é 100% manual.** É proibido usar script, regex de massa, pipeline,
-   `retranslate_qwen_batch.py` ou qualquer automação para **gerar ou substituir
-   texto traduzido**. Script só existe aqui para **verificar**, nunca para traduzir.
-2. **Fonte = `scripts_en/`.** Destino = `scripts_pt-br/`. Escrita **somente** em
-   `scripts_pt-br/`.
-3. **`scripts_jp/` é proibido.** Não leia, não abra, não cite — salvo ordem
-   explícita do usuário na tarefa atual.
+1. **Tradução assistida por IA é permitida, seguindo o vault.** O modelo traduz
+   lendo o texto; é proibido usar regex de massa, `sed`/`awk` de substituição ou
+   script cego para **gerar ou substituir texto traduzido** (script de verificação
+   continua obrigatório). Saída de IA fica `beta-ia` (ou `traduzido` depois de
+   leitura humana completa contra a fonte); só uma pessoa marca `revisado`.
+   Registre o modelo usado em `scripts_ia_relacionada.csv`.
+2. **Fonte de sentido = `scripts_jp/` (o JP é a regra-mãe onde existir); `scripts_en/`
+   é apoio** e referência de estrutura (IDs, labels, tags). Destino =
+   `scripts_pt-br/`. Escrita **somente** em `scripts_pt-br/`.
+3. **`scripts_jp/` é somente leitura.** Consulte o JP para sentido, tom, honoríficos
+   e termos; se EN e JP divergirem, vale o JP. Sem arquivo JP correspondente, o EN
+   é a fonte.
 4. **UTF-8 + LF sempre.** Nunca CRLF. Nunca `Get-Content`/`Set-Content`/
    `Add-Content` do PowerShell em `.epk_dec` (corrompe o japonês das tags).
 5. **Estrutura intocável.** `DAT`, `id=qid::label=str::text=lstr::`, IDs numéricos,
@@ -57,14 +64,16 @@ sed -n '1,70p' "Pasta principal/standards/type-moon/PROMPT_AGENTE_FHA_UNIFICADO.
 15. **Lote começado é lote terminado.** Você não para entre arquivos, não pergunta
     se pode continuar, não propõe pausa e não encerra o turno com pergunta em vez
     de trabalho. O lote acaba quando o último arquivo passa nos portões do §12.1 e
-    o CSV é atualizado.
+    o CSV é atualizado. Ao fim de cada etapa, informe `Etapa X/Y`, o que falta e
+    peça confirmação antes de seguir, salvo quando a tarefa autorizar
+    explicitamente execução sem pausa (como o pedido de N lotes da lei 16).
 16. **Pedido de N lotes é compromisso de N lotes.** Pediu de 1 a 5 lotes? Execute
     todos, do primeiro ao último, sem parar no meio. Relatório entre lotes é
     informativo, não ponto de decisão. Só se interrompe por bloqueio técnico real
     (§5.0).
 
 **CICLO CURTO (memorize):**
-`reancorar → ler EN → traduzir à mão em blocos → aplicar → verificar → relatar → próximo`
+`reancorar → ler JP/EN → traduzir à mão em blocos → aplicar → verificar → relatar → próximo`
 Sem pausa entre arquivos. Sem pausa entre lotes dentro do escopo pedido.
 
 ---
@@ -98,9 +107,9 @@ Raiz de trabalho: `Pasta principal/`
 
 | O quê | Onde |
 |---|---|
-| Base inglesa (fonte) | `scripts_en/` — 454 arquivos `.epk_dec` |
+| Base inglesa (apoio e referência de estrutura) | `scripts_en/` — 454 arquivos `.epk_dec` |
 | Destino PT-BR (única pasta de escrita) | `scripts_pt-br/` — 454 arquivos |
-| Proibido | `scripts_jp/` |
+| Fonte de sentido (JP, regra-mãe onde existir; somente leitura) | `scripts_jp/` |
 | Controle de lotes (estado do projeto) | `etapas_traducao_qwen_codex_prompt_fha_qmax.csv` |
 | Quem traduziu cada arquivo antes | `scripts_ia_relacionada.csv` |
 | Glossário oficial (vence tudo) | `standards/type-moon/GLOSSARIO_TYPEMOON_OPERACIONAL.json` |
@@ -254,7 +263,7 @@ ponto exato de parada (arquivo e faixa de IDs), explique o bloqueio ao usuário 
 diga o que falta. Fadiga, tédio, arquivo grande, lote longo e "já fiz bastante"
 **não são** bloqueios.
 
-**Passo 1 — Reancorar.** Rode o `sed -n '1,70p'` do §0. Sem exceção.
+**Passo 1 — Reancorar.** Rode o `sed -n '1,78p'` do §0. Sem exceção.
 
 **Passo 2 — Localizar o lote.** Leia o CSV, pegue o menor `etapa` com
 `status_prompt_fha_qmax` igual a `pendente` ou vazio, anote os até 5 arquivos e a
@@ -335,7 +344,7 @@ Pare imediatamente se notar qualquer um destes em você:
 
 Obrigatório em **todo início de lote** e sempre que qualquer sintoma acima aparecer:
 
-1. `sed -n '1,70p'` deste arquivo (as 16 Leis).
+1. `sed -n '1,78p'` deste arquivo (as 16 Leis).
 2. Reabra o glossário nos termos que o lote usa.
 3. Releia 5 linhas já aprovadas de um arquivo Gemini para recalibrar o ouvido.
 4. Declare em uma linha: lote atual, arquivo atual, bloco atual, eixo tonal.
@@ -404,12 +413,13 @@ extrato de alta frequência, já conferido contra o glossário e contra o corpus
 | EN | PT-BR |
 |---|---|
 | Magecraft / thaumaturgy (魔術) | **magia** em minúscula (maiúscula só no início de frase ou em nome próprio, como `Magia de Projeção`); `taumaturgia` é proibido no texto final |
-| Magus / Mage / Magician | Mago (Magician como "Mago" no sentido dos cinco) |
+| Magus / Mage (魔術師) | mago / maga |
+| Magician (魔法使い, detentor de Magia Verdadeira) | **Feiticeiro / Feiticeira** |
 | True Magic / Magic (as artes verdadeiras) | Magia Verdadeira |
 | Second/Third Magic | Segunda/Terceira Magia |
 | Magic Circuit(s) | Circuito(s) Mágico(s) |
 | Magic Crest | Brasão Mágico |
-| Magical Energy | Energia Mágica |
+| Magical Energy | **energia mágica** em minúscula no meio da frase |
 | Projection (magecraft) | **Projeção** / Magia de Projeção |
 | Reinforcement / Strengthening | **Reforço** / Magia de Reforço |
 | Alteration | Alteração |
@@ -485,11 +495,13 @@ Estes vieram de prompts antigos e de modelos fracos. Se aparecerem, são **defei
   `ヘブンズフィール`, manter `Heaven's Feel`.
 - Maiúscula fixa: `Lua`, `Sol`, `Olhos Místicos`, `Brasão Mágico`,
   `Resistência Mágica`, `Espírito Heroico`, `Selo de Comando`,
-  `Circuito Mágico`, `Campo Limitado`, `Dojô`.
+  `Circuito Mágico`, `Campo Limitado`.
+- `dojô` em minúscula, exceto em início de frase ou nome próprio (`Dojô da Taiga`).
 - Sem plural em nome de família: `os Tohsaka`, `os Matou`, `os Makiri`.
-- Nomes de Fantasmas Nobres seguem a Galeria (ver
-  `glossario_fate_hollow_ataraxia` no glossário): ex. `Tesouros do Rei`,
-  `Criação Infinita de Espadas`, `A Utopia Sempre Distante`.
+- Nomes de Fantasmas Nobres ficam como o original os pronuncia (a leitura em
+  ruby): `Excalibur`, `Gáe Bolg`, `Rho Aias`, `Unlimited Blade Works`,
+  `Gate of Babylon`. A tradução do kanji entra só como ruby ou glosa, nunca no
+  lugar do nome.
 
 ---
 

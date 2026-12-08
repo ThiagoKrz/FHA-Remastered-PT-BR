@@ -23,9 +23,9 @@ Para acompanhamento das etapas de FHA, use apenas:
 
 **Regras de Abordagem:**
 - Todo lote marcado como `pendente` no CSV deverá ser **totalmente retraduzido**.
-- A base para esta retradução deve ser lida a partir da pasta `scripts_en`.
+- A fonte de sentido é o JP (`scripts_jp`), regra-mãe onde existir; `scripts_en` é apoio e referência de estrutura.
 - As edições/atualizações da retradução devem ser aplicadas nos arquivos dentro da pasta `scripts_pt-br`.
-- A pasta `scripts_jp` pode ser ignorada por enquanto.
+- Onde não houver arquivo correspondente em `scripts_jp`, o EN (`scripts_en`) é a fonte.
 
 Não mantenha um segundo CSV paralelo de etapas para o mesmo fluxo.
 
